@@ -1,0 +1,101 @@
+<script setup>
+import ProductList from './components/ProductList.vue'
+import CartList from './components/CartList.vue'
+import NotificationView from './components/NotificationView.vue'
+
+import { ref, provide, reactive } from 'vue'
+
+// 商品資料
+const products = ref([
+  {
+    id: 1,
+    name: '耳罩式藍牙耳機',
+    description: '舒適配戴，支援降噪技術',
+    price: 2490,
+    image:
+      'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=2065&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  },
+  {
+    id: 4,
+    name: '耳罩式彩虹耳機',
+    description: '舒適配戴，支援降噪技術',
+    price: 1380,
+    image:
+      'https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  },
+  {
+    id: 5,
+    name: '時尚藍牙耳機',
+    description: '舒適配戴，支援降噪技術',
+    price: 7990,
+    image:
+      'https://images.unsplash.com/photo-1628116709703-c1c9ad550d36?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  },
+  {
+    id: 2,
+    name: '機械式鍵盤',
+    description: '紅軸機械鍵盤，打字手感極佳',
+    price: 1890,
+    image:
+      'https://images.unsplash.com/photo-1595044426077-d36d9236d54a?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  },
+  {
+    id: 3,
+    name: '無線滑鼠',
+    description: '靜音按鍵設計，長效電池',
+    price: 890,
+    image:
+      'https://images.unsplash.com/photo-1527814050087-3793815479db?q=80&w=1928&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+  },
+])
+
+// 購物車
+const cart = ref([])
+
+const handleAddCart = (product) => {
+  const existProduct = cart.value.find((i) => i.id === product.id)
+  if (existProduct) {
+    existProduct.count++
+  } else {
+    cart.value.push({
+      ...product,
+      count: 1,
+    })
+  }
+}
+
+const handleDeleteItem = (item) => {
+  const deleteIndex = cart.value.findIndex((i) => i.id === item.id)
+  cart.value.splice(deleteIndex, 1)
+}
+
+const notificationState = reactive({
+  message: '',
+  isShow: false,
+})
+
+const showNotification = (message) => {
+  notificationState.message = message
+  notificationState.isShow = true
+  setTimeout(() => {
+    notificationState.isShow = false
+  }, 5000)
+}
+
+provide('notificationState', notificationState)
+provide('showNotification', showNotification)
+</script>
+
+<template>
+  <div id="app" class="container py-4">
+    <div class="row">
+      <!-- 商品列表區 -->
+      <ProductList :products="products" @add-to-cart="handleAddCart" />
+
+      <!-- 購物車區 -->
+      <CartList :cart="cart" @delete-cart-item="handleDeleteItem" />
+    </div>
+    <!-- 通知元件 -->
+    <NotificationView />
+  </div>
+</template>
